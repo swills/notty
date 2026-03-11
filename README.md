@@ -20,7 +20,7 @@ To stop programs like `git`, `systemd`, and `openssl` from being "helpful" by sp
 notty [-e] [-i NAME=VALUE ...] [-I NAME ...] utility [args...]
     -e: Empty Environment. Skips the default inclusion of PATH, HOME, and TERM.
     -i NAME=VALUE: Set Explicitly. Adds the specified variable to the environment. This flag can be used multiple times.
-    -I NAME: Inherit. Looks up NAME in your current shell's environment and passes it to the child. If the variable is missing from your shell, it is silently ignored.
+    -I NAME: Inherit. Looks up NAME in your current shell's environment and passes it to the child.
 ```
 
 ## Precedence

@@ -11,7 +11,8 @@ import (
 )
 
 type multiFlag []string
-func (m *multiFlag) String() string { return "" }
+
+func (m *multiFlag) String() string     { return "" }
 func (m *multiFlag) Set(v string) error { *m = append(*m, v); return nil }
 
 func main() {
@@ -34,9 +35,8 @@ func main() {
 
 	// 2. Append Inherited (-I)
 	for _, name := range inherit {
-		if val, ok := os.LookupEnv(name); ok {
-			finalEnv = append(finalEnv, name+"="+val)
-		}
+		val := os.Getenv(name)
+		finalEnv = append(finalEnv, name+"="+val)
 	}
 
 	// 3. Append Explicit (-i)
@@ -45,7 +45,9 @@ func main() {
 	// 4. Execution Setup
 	args := flag.Args()
 	if len(args) == 0 {
-		for _, e := range finalEnv { fmt.Println(e) }
+		for _, e := range finalEnv {
+			fmt.Println(e)
+		}
 		return
 	}
 
