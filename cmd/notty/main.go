@@ -23,7 +23,7 @@ func main() {
 
 	var finalEnv []string
 
-	// 1. Load Defaults (unless -e)
+	// 1. Load Defaults
 	if !*emptyEnv {
 		finalEnv = []string{
 			"PATH=" + os.Getenv("PATH"),
@@ -66,9 +66,10 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 5. Signal Relay (matches Perl logic)
+	// 5. Universal Signal Relay
+	// Passing no signals to Notify means "catch all signals"
 	sigChan := make(chan os.Signal, 1)
-	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+	signal.Notify(sigChan)
 	go func() {
 		for sig := range sigChan {
 			_ = cmd.Process.Signal(sig)
