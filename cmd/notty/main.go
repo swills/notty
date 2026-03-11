@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"os/signal"
 	"syscall"
 )
 
@@ -22,7 +23,7 @@ func main() {
 
 	var finalEnv []string
 
-	// 1. Load Defaults (Last one wins, so these go first)
+	// 1. Load Defaults (unless -e)
 	if !*emptyEnv {
 		finalEnv = []string{
 			"PATH=" + os.Getenv("PATH"),
@@ -41,7 +42,7 @@ func main() {
 	// 3. Append Explicit (-i)
 	finalEnv = append(finalEnv, explicit...)
 
-	// 4. Execution
+	// 4. Execution Setup
 	args := flag.Args()
 	if len(args) == 0 {
 		for _, e := range finalEnv { fmt.Println(e) }
@@ -65,12 +66,21 @@ func main() {
 		os.Exit(1)
 	}
 
-	// io.Copy handles the EOF from the pipe correctly.
-	// If it fails, it's usually because the parent's stdout is closed.
+	// 5. Signal Relay (matches Perl logic)
+	sigChan := make(chan os.Signal, 1)
+	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+	go func() {
+		for sig := range sigChan {
+			_ = cmd.Process.Signal(sig)
+		}
+	}()
+
+	// 6. Stream Output
 	if _, err := io.Copy(os.Stdout, stdout); err != nil {
 		fmt.Fprintf(os.Stderr, "notty: error reading process output: %v\n", err)
 	}
 
+	// 7. Wait and Propagate
 	if err := cmd.Wait(); err != nil {
 		if exitErr, ok := err.(*exec.ExitError); ok {
 			os.Exit(exitErr.ExitCode())
