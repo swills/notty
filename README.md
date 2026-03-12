@@ -1,6 +1,6 @@
 # notty
 
-A "hermit" wrapper to force brain-dead software to behave like a sane, non-interactive Unix utility. It breaks the connection to the controlling terminal (ctty), plugs `STDIN`, and sterilizes the environment.
+A "hermit" wrapper to force software to behave like a non-interactive utility. It breaks the connection to the controlling terminal (ctty), plugs `STDIN`, and sterilizes the environment.
 
 ## Why?
 
