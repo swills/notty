@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -59,12 +60,12 @@ func main() {
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "notty: failed to create stdout pipe: %v\n", err)
+		_, _ = fmt.Fprintf(os.Stderr, "notty: failed to create stdout pipe: %v\n", err)
 		os.Exit(1)
 	}
 
 	if err := cmd.Start(); err != nil {
-		fmt.Fprintf(os.Stderr, "notty: failed to start %s: %v\n", args[0], err)
+		_, _ = fmt.Fprintf(os.Stderr, "notty: failed to start %s: %v\n", args[0], err)
 		os.Exit(1)
 	}
 
@@ -80,15 +81,16 @@ func main() {
 
 	// 6. Stream Output
 	if _, err := io.Copy(os.Stdout, stdout); err != nil {
-		fmt.Fprintf(os.Stderr, "notty: error reading process output: %v\n", err)
+		_, _ = fmt.Fprintf(os.Stderr, "notty: error reading process output: %v\n", err)
 	}
 
 	// 7. Wait and Propagate
 	if err := cmd.Wait(); err != nil {
-		if exitErr, ok := err.(*exec.ExitError); ok {
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) {
 			os.Exit(exitErr.ExitCode())
 		}
-		fmt.Fprintf(os.Stderr, "notty: wait failed: %v\n", err)
+		_, _ = fmt.Fprintf(os.Stderr, "notty: wait failed: %v\n", err)
 		os.Exit(1)
 	}
 }
