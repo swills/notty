@@ -16,9 +16,45 @@ type multiFlag []string
 func (m *multiFlag) String() string     { return "" }
 func (m *multiFlag) Set(v string) error { *m = append(*m, v); return nil }
 
+// visWriter wraps an io.Writer to make non-printing characters visible
+type visWriter struct {
+	w io.Writer
+}
+
+func (vw visWriter) Write(p []byte) (n int, err error) {
+	for _, b := range p {
+		var s string
+		switch {
+		case b == '\t' || b == '\n':
+			s = string(b)
+		case b < 32: // Control characters
+			s = "^" + string(b+64)
+		case b == 127: // Delete
+			s = "^?"
+		case b > 127: // Meta characters
+			s = "M-"
+			b -= 128
+			if b < 32 {
+				s += "^" + string(b+64)
+			} else if b == 127 {
+				s += "^?"
+			} else {
+				s += string(b)
+			}
+		default:
+			s = string(b)
+		}
+		if _, err := fmt.Fprint(vw.w, s); err != nil {
+			return n, err
+		}
+	}
+	return len(p), nil
+}
+
 func main() {
 	var explicit, inherit multiFlag
 	emptyEnv := flag.Bool("e", false, "Start with empty environment")
+	showNonPrinting := flag.Bool("v", false, "Use ^ and M- notation, except for LFD and TAB. Like cat -v")
 	flag.Var(&explicit, "i", "Set environment NAME=VALUE")
 	flag.Var(&inherit, "I", "Inherit environment NAME")
 	flag.Parse()
@@ -80,7 +116,12 @@ func main() {
 	}()
 
 	// 6. Stream Output
-	if _, err := io.Copy(os.Stdout, stdout); err != nil {
+	var out io.Writer = os.Stdout
+	if *showNonPrinting {
+		out = visWriter{w: os.Stdout}
+	}
+
+	if _, err := io.Copy(out, stdout); err != nil {
 		_, _ = fmt.Fprintf(os.Stderr, "notty: error reading process output: %v\n", err)
 	}
 
