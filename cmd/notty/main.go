@@ -92,7 +92,7 @@ func main() {
 	cmd.Env = finalEnv
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	cmd.Stdin = nil
-	cmd.Stderr = os.Stderr
+	cmd.Stderr = nil
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
