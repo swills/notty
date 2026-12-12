@@ -11,6 +11,8 @@ import (
 	"syscall"
 )
 
+var version = "devel"
+
 type multiFlag []string
 
 func (m *multiFlag) String() string     { return "" }
@@ -34,11 +36,12 @@ func (vw visWriter) Write(p []byte) (n int, err error) {
 		case b > 127: // Meta characters
 			s = "M-"
 			b -= 128
-			if b < 32 {
+			switch {
+			case b < 32:
 				s += "^" + string(b+64)
-			} else if b == 127 {
+			case b == 127:
 				s += "^?"
-			} else {
+			default:
 				s += string(b)
 			}
 		default:
@@ -55,9 +58,15 @@ func main() {
 	var explicit, inherit multiFlag
 	emptyEnv := flag.Bool("e", false, "Start with empty environment")
 	showNonPrinting := flag.Bool("v", false, "Use ^ and M- notation, except for LFD and TAB. Like cat -v")
+	showVersion := flag.Bool("version", false, "Show version and exit")
 	flag.Var(&explicit, "i", "Set environment NAME=VALUE")
 	flag.Var(&inherit, "I", "Inherit environment NAME")
 	flag.Parse()
+
+	if *showVersion {
+		fmt.Println("notty", version)
+		return
+	}
 
 	var finalEnv []string
 
@@ -88,6 +97,7 @@ func main() {
 		return
 	}
 
+	//nolint:gosec // notty runs the utility and arguments chosen by the caller, without a shell.
 	cmd := exec.Command(args[0], args[1:]...)
 	cmd.Env = finalEnv
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}

@@ -1,0 +1,11 @@
+/notty
+/notty.linux.*
+*.test
+*.out
+*.coverprofile
+
+go.work
+go.work.sum
+
+/.task/
+.idea/

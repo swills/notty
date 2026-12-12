@@ -1,0 +1,47 @@
+version: "3"
+
+tasks:
+  default:
+    desc: Lint, test, and build the project
+    cmds:
+      - task: lint
+      - task: test
+      - task: build
+
+  fmt:
+    desc: Format all Go source files
+    cmds:
+      - golangci-lint fmt
+
+  lint:
+    desc: Lint the project
+    cmds:
+      - golangci-lint run
+
+  test:
+    desc: Run the test suite with race detection
+    cmds:
+      - go test -race -shuffle=on -count=1 ./...
+
+  cover:
+    desc: Run tests and report coverage
+    cmds:
+      - go test -race -shuffle=on -count=1 -coverprofile=coverage.out ./...
+      - go tool cover -func=coverage.out
+
+  build:
+    desc: Build the command-line binary
+    vars:
+      VERSION:
+        sh: printf '%s' "${VERSION:-$(git describe --tags --always --dirty 2>/dev/null || printf devel)}"
+    env:
+      NOTTY_VERSION: '{{.VERSION}}'
+    sources:
+      - '**/*.go'
+      - go.mod
+    generates:
+      - notty
+    status:
+      - test -x ./notty && test "$(./notty --version 2>/dev/null)" = "notty $NOTTY_VERSION"
+    cmds:
+      - go build -ldflags "-s -w -X main.version=$NOTTY_VERSION" -o notty ./cmd/notty
