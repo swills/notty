@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: arc-runner-set-notty
 
     steps:
       - uses: actions/checkout@v7
@@ -30,6 +30,11 @@ jobs:
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.16.0
+
+      - name: Install race detector prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends gcc libc6-dev
 
       - name: Test
         run: go test -race -shuffle=on -count=1 ./...
