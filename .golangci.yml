@@ -2,40 +2,184 @@ version: "2"
 
 linters:
   enable:
+    - asasalint
     - asciicheck
     - bidichk
+    - bodyclose
+    - containedctx
+    - contextcheck
     - copyloopvar
     - cyclop
+    - decorder
+    - dogsled
+    - dupl
+    - dupword
     - durationcheck
+    - embeddedstructfieldcheck
+    - err113
+    - errcheck
+    - errchkjson
     - errname
     - errorlint
     - exhaustive
+    - exhaustruct_v5
+    - exptostd
+    - fatcontext
+    - forbidigo
     - forcetypeassert
+    - funlen
+    - ginkgolinter
     - gocheckcompilerdirectives
+    - gochecknoglobals
     - gochecknoinits
+    - gochecksumtype
+    - gocognit
+    - goconst
     - gocritic
+    - gocyclo
+    - godoclint
+    - godot
+    - godox
+    - goheader
+    - goprintffuncname
     - gosec
+    - gosmopolitan
+    - govet
+    - grouper
+    - iface
+    - importas
+    - inamedparam
+    - ineffassign
+    - interfacebloat
+    - intrange
+    - iotamixing
+    - ireturn
+    - lll
+    - loggercheck
+    - maintidx
+    - makezero
+    - mirror
     - misspell
+    - mnd
+    - modernize
+    - musttag
     - nakedret
+    - nestif
     - nilerr
+    - nilnesserr
     - nilnil
+    - nlreturn
+    - noctx
+    - noinlineerr
     - nolintlint
+    - nonamedreturns
+    - nosprintfhostport
+    - paralleltest
+    - perfsprint
+    - prealloc
     - predeclared
+    - promlinter
+    - protogetter
+    - reassign
+    - recvcheck
+    - revive
+    - rowserrcheck
+    - sloglint
+    - spancheck
+    - sqlclosecheck
+    - staticcheck
+    - tagalign
+    - testableexamples
+    - testifylint
     - thelper
     - tparallel
     - unconvert
     - unparam
+    - unqueryvet
+    - unused
     - usestdlibvars
     - usetesting
+    - varnamelen
     - wastedassign
     - whitespace
+    - wrapcheck
+    - wsl_v5
+    - zerologlint
+  exclusions:
+    rules:
+      - path: _test\.go$
+        linters:
+          - exhaustruct_v5
+          - funlen
   settings:
-    cyclop:
-      max-complexity: 15
     nolintlint:
       require-explanation: true
       require-specific: true
       allow-unused: false
+    cyclop:
+      max-complexity: 15
+    funlen:
+      statements: 50
+      lines: 75
+    gocritic:
+      enable-all: true
+    govet:
+      enable-all: true
+    iface:
+      enable:
+        - identical
+        - unused
+        - opaque
+        - unexported
+    nestif:
+      min-complexity: 6
+    revive:
+      enable-all-rules: true
+      rules:
+        - name: line-length-limit
+          arguments:
+            - 120
+        - name: function-length
+          arguments:
+            - 50
+            - 75
+          exclude:
+            - TEST
+        - name: cyclomatic
+          arguments:
+            - 15
+        - name: cognitive-complexity
+          arguments:
+            - 15
+        - name: enforce-map-style
+          arguments:
+            - make
+        - name: exported
+          arguments:
+            - say-repetitive-instead-of-stutters
+            - check-private-receivers
+            - check-public-interface
+        - name: unhandled-error
+          arguments:
+            - ^bytes\.Buffer\.Write(String|Byte|Rune)?$
+            - ^strings\.Builder\.Write(String|Byte|Rune)?$
+        - name: add-constant
+          disabled: true
+        - name: use-any
+          disabled: true
+    exhaustruct_v5:
+      allow-empty: true
+      allow-empty-declarations: true
+    ireturn:
+      allow:
+        - error
+        - stdlib
+    lll:
+      tab-width: 4
+    gocognit:
+      min-complexity: 15
+    gocyclo:
+      min-complexity: 15
 
 issues:
   max-issues-per-linter: 0
@@ -52,4 +196,5 @@ formatters:
       sections:
         - standard
         - default
-        - prefix(github.com/swills/notty)
+        - localmodule
+      custom-order: true
